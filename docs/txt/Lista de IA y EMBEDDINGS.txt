@@ -1,0 +1,9 @@
+NAME                              ID              SIZE      MODIFIED
+nomic-embed-text-v2-moe:latest    ff9c2f10ef5e    957 MB    7 minutes ago
+qwen3-embedding:8b                64b933495768    4.7 GB    10 minutes ago
+llama3.2:latest                   a80c4f17acd5    2.0 GB    17 minutes ago
+llama3.1:latest                   46e0c10c039e    4.9 GB    19 minutes ago
+deepseek-ocr:latest               0e7b018b8a22    6.7 GB    6 days ago
+dolphin3:latest                   d5ab9ae8e1f2    4.9 GB    6 days ago
+gemma4:latest                     c6eb396dbd59    9.6 GB    6 days ago
+translategemma:4b                 c49d986b0764    3.3 GB    6 days ago

@@ -1,0 +1,200 @@
+name: digestdoc
+
+networks:
+  digestdoc-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  elasticsearch_data:
+  qdrant_data:
+  minio_data:
+
+
+services:
+  # PostgreSQL
+  postgres:
+    image: postgres:18.3-alpine3.23
+    container_name: digestdoc-postgres
+    restart: unless-stopped
+    networks:
+      - digestdoc-net
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB:       ${POSTGRES_DB:-digestdoc}
+      POSTGRES_USER:     ${POSTGRES_USER:-digestdoc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-digestdoc_dev}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      # Script SQL de inicialización cuando este
+      # - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-digestdoc} -d ${POSTGRES_DB:-digestdoc}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # Redis
+  redis:
+    image: redis:8.6.2-alpine
+    container_name: digestdoc-redis
+    restart: unless-stopped
+    networks:
+      - digestdoc-net
+    ports:
+      - "6379:6379"
+    command: >
+      redis-server
+      --maxmemory 512mb
+      --maxmemory-policy allkeys-lru
+      --save 60 1
+      --loglevel warning
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Elasticsearch
+  # necesita vm.max_map_count >= 262144 en el host
+  # Windows con Docker Desktop ya viene configurado
+  elasticsearch:
+    image: elasticsearch:9.3.3
+    container_name: digestdoc-elasticsearch
+    restart: unless-stopped
+    networks:
+      - digestdoc-net
+    ports:
+      - "9200:9200"
+    environment:
+      discovery.type:                    single-node
+      xpack.security.enabled:            "false"
+      xpack.security.http.ssl.enabled:   "false"
+      ES_JAVA_OPTS:                      "-Xms512m -Xmx512m"
+      cluster.name:                      digestdoc-dev
+      node.name:                         digestdoc-node-01
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+      # cuando este Descomentar!!!!!!!!!!!!!!!
+      # - ./docker/elastic/config.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSL http://localhost:9200/_cluster/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+
+  # Qdrant
+  # Dashboard: http://localhost:6333/dashboard
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: digestdoc-qdrant
+    restart: unless-stopped
+    networks:
+      - digestdoc-net
+    ports:
+      - "6333:6333"   # REST API + Dashboard
+      - "6334:6334"   # gRPC
+    environment:
+      QDRANT__SERVICE__HTTP_PORT:  6333
+      QDRANT__SERVICE__GRPC_PORT:  6334
+      QDRANT__LOG_LEVEL:           INFO
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  # MinIO
+  # API S3:   http://localhost:9000
+  # Consola:  http://localhost:9001  minioadmin / minioadmin123
+  minio:
+    image: minio/minio:latest
+    container_name: digestdoc-minio
+    restart: unless-stopped
+    networks:
+      - digestdoc-net
+    ports:
+      - "9000:9000"   # API S3
+      - "9001:9001"   # Consola web
+    environment:
+      MINIO_ROOT_USER:     ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin123}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSL http://localhost:9000/minio/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # Crea los buckets necesarios la primera vez
+  minio-init:
+    image: minio/mc:latest
+    container_name: digestdoc-minio-init
+    networks:
+      - digestdoc-net
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+        mc alias set local http://minio:9000 ${MINIO_ROOT_USER:-minioadmin} ${MINIO_ROOT_PASSWORD:-minioadmin123};
+        mc mb --ignore-existing local/digestdoc-docs;
+        mc mb --ignore-existing local/digestdoc-previews;
+        mc mb --ignore-existing local/digestdoc-thumbnails;
+        mc mb --ignore-existing local/digestdoc-exports;
+        echo ' Buckets: docs · previews · thumbnails · exports';
+      "
+    restart: "no"
+
+  # Apache Tika Full, con OCR incluido
+  # full incluye Tesseract OCR 
+  # curl http://localhost:9998/tika
+  tika:
+    image: apache/tika:latest-full
+    container_name: digestdoc-tika
+    restart: unless-stopped
+    networks:
+      - digestdoc-net
+    ports:
+      - "9998:9998"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9998/tika | grep -q 'This is Tika' || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  # Gotenberg — conversión de documentos a PDF/HTML vía API REST
+  # API: http://localhost:3002
+  gotenberg:
+    image: gotenberg/gotenberg:latest
+    container_name: digestdoc-gotenberg
+    restart: unless-stopped
+    networks:
+      - digestdoc-net
+    ports:
+      - "3002:3000"
+    command:
+      - "gotenberg"
+      - "--api-timeout=30s"
+      - "--libreoffice-restart-after=10"   # reinicia LibreOffice cada 10 conversiones (evita memory leaks)
+      - "--log-level=warn"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSL http://localhost:3000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s

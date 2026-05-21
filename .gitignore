@@ -1,0 +1,9 @@
+#Archivos
+.megaignore
+.env
+# Ignorar la carpeta node_modules
+node_modules/
+
+# Claude Code context and config
+CLAUDE.md
+.claude/
