@@ -1,8 +1,7 @@
 // backend/app/ws/notifications.routes.ts
 
 // Endpoints REST para gestionar notificaciones.
-// La entrega en tiempo real va por WebSocket — estas rutas son para
-// cargar el histórico y marcar como leídas.
+// cargar el histórico y marcar como leídas. Websockets
 
 import { FastifyInstance } from 'fastify'
 import { authenticate }    from '../../middleware/auth.middleware.js'

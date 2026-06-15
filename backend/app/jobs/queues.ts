@@ -5,7 +5,7 @@ import { redis } from '../config/redis.js'
  
 //  Definición de colas 
 // Cada cola tiene un nombre único y una conexión a Redis.
-// Los workers escuchan estas mismas colas para procesar los jobs.
+// Los workers escuchan estas colas para procesar los jobs.
  
 const connection = redis
  

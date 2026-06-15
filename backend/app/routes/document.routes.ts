@@ -22,7 +22,7 @@ import {
 
 export async function documentRoutes(app: FastifyInstance): Promise<void> {
 
-  // ── POST /api/organizations/:orgId/documents ───────────────────────────────
+  //  POST /api/organizations/:orgId/documents 
   app.post('/:orgId/documents', {
     preHandler: [authenticate],
   }, async (request, reply) => {
@@ -32,7 +32,7 @@ export async function documentRoutes(app: FastifyInstance): Promise<void> {
     return reply.status(201).send(doc)
   })
 
-  // ── GET /api/organizations/:orgId/documents ────────────────────────────────
+  //  GET /api/organizations/:orgId/documents 
   app.get('/:orgId/documents', {
     preHandler: [authenticate],
   }, async (request, reply) => {
@@ -42,7 +42,7 @@ export async function documentRoutes(app: FastifyInstance): Promise<void> {
     return reply.send(result)
   })
 
-  // ── GET /api/organizations/:orgId/documents/:documentId ───────────────────
+  //  GET /api/organizations/:orgId/documents/:documentId 
   app.get('/:orgId/documents/:documentId', {
     preHandler: [authenticate],
   }, async (request, reply) => {
@@ -51,7 +51,7 @@ export async function documentRoutes(app: FastifyInstance): Promise<void> {
     return reply.send(doc)
   })
 
-  // ── PATCH /api/organizations/:orgId/documents/:documentId ─────────────────
+  //  PATCH /api/organizations/:orgId/documents/:documentId 
   app.patch('/:orgId/documents/:documentId', {
     preHandler: [authenticate],
   }, async (request, reply) => {
@@ -61,7 +61,7 @@ export async function documentRoutes(app: FastifyInstance): Promise<void> {
     return reply.send(doc)
   })
 
-  // ── PATCH /api/organizations/:orgId/documents/:documentId/status ──────────
+  //  PATCH /api/organizations/:orgId/documents/:documentId/status 
   app.patch('/:orgId/documents/:documentId/status', {
     preHandler: [authenticate],
   }, async (request, reply) => {
@@ -71,7 +71,7 @@ export async function documentRoutes(app: FastifyInstance): Promise<void> {
     return reply.send(doc)
   })
 
-  // ── POST /api/organizations/:orgId/documents/:documentId/versions ─────────
+  //  POST /api/organizations/:orgId/documents/:documentId/versions 
   // Subida de nueva versión — el archivo va como multipart
   app.post('/:orgId/documents/:documentId/versions', {
     preHandler: [authenticate],
@@ -90,7 +90,6 @@ export async function documentRoutes(app: FastifyInstance): Promise<void> {
 
     // El path en MinIO donde se almacenará el archivo
     // En producción, el worker de upload gestiona esto
-    // Aquí construimos el path esperado
     const ext = data.filename.split('.').pop() ?? ''
     const storagePath = `${orgId}/${documentId}/v-new/${data.filename}`
 
@@ -106,7 +105,7 @@ export async function documentRoutes(app: FastifyInstance): Promise<void> {
     return reply.status(201).send(doc)
   })
 
-  // ── GET /api/organizations/:orgId/documents/:documentId/versions ──────────
+  //  GET /api/organizations/:orgId/documents/:documentId/versions 
   app.get('/:orgId/documents/:documentId/versions', {
     preHandler: [authenticate],
   }, async (request, reply) => {
@@ -115,7 +114,7 @@ export async function documentRoutes(app: FastifyInstance): Promise<void> {
     return reply.send({ data: versions, total: versions.length })
   })
 
-  // ── DELETE /api/organizations/:orgId/documents/:documentId ────────────────
+  //  DELETE /api/organizations/:orgId/documents/:documentId 
   app.delete('/:orgId/documents/:documentId', {
     preHandler: [authenticate],
   }, async (request, reply) => {

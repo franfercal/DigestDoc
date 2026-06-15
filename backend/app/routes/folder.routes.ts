@@ -19,7 +19,7 @@ import {
 
 export async function folderRoutes(app: FastifyInstance): Promise<void> {
 
-  // ── POST /api/organizations/:orgId/folders ────────────────────────────────
+  //  POST /api/organizations/:orgId/folders 
   app.post('/:orgId/folders', {
     preHandler: [authenticate],
   }, async (request, reply) => {
@@ -29,7 +29,7 @@ export async function folderRoutes(app: FastifyInstance): Promise<void> {
     return reply.status(201).send(folder)
   })
 
-  // ── GET /api/organizations/:orgId/folders ─────────────────────────────────
+  //  GET /api/organizations/:orgId/folders 
   app.get('/:orgId/folders', {
     preHandler: [authenticate],
   }, async (request, reply) => {
@@ -39,7 +39,7 @@ export async function folderRoutes(app: FastifyInstance): Promise<void> {
     return reply.send({ data: folders, total: folders.length })
   })
 
-  // ── GET /api/organizations/:orgId/folders/:folderId ───────────────────────
+  //  GET /api/organizations/:orgId/folders/:folderId 
   app.get('/:orgId/folders/:folderId', {
     preHandler: [authenticate],
   }, async (request, reply) => {
@@ -48,7 +48,7 @@ export async function folderRoutes(app: FastifyInstance): Promise<void> {
     return reply.send(folder)
   })
 
-  // ── PATCH /api/organizations/:orgId/folders/:folderId ─────────────────────
+  //  PATCH /api/organizations/:orgId/folders/:folderId 
   app.patch('/:orgId/folders/:folderId', {
     preHandler: [authenticate],
   }, async (request, reply) => {
@@ -58,7 +58,7 @@ export async function folderRoutes(app: FastifyInstance): Promise<void> {
     return reply.send(folder)
   })
 
-  // ── POST /api/organizations/:orgId/folders/:folderId/move ─────────────────
+  //  POST /api/organizations/:orgId/folders/:folderId/move 
   app.post('/:orgId/folders/:folderId/move', {
     preHandler: [authenticate],
   }, async (request, reply) => {
@@ -68,7 +68,7 @@ export async function folderRoutes(app: FastifyInstance): Promise<void> {
     return reply.send(folder)
   })
 
-  // ── DELETE /api/organizations/:orgId/folders/:folderId ────────────────────
+  //  DELETE /api/organizations/:orgId/folders/:folderId 
   app.delete('/:orgId/folders/:folderId', {
     preHandler: [authenticate],
   }, async (request, reply) => {
