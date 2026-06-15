@@ -56,10 +56,10 @@ const envSchema = z.object({
     .string()
     .default('9000')
     .transform((v) => parseInt(v, 10)),
-  MINIO_ACCESS_KEY: z
+  MINIO_ROOT_USER: z
     .string({ error: 'MINIO_ACCESS_KEY es obligatoria' })
     .min(1),
-  MINIO_SECRET_KEY: z
+MINIO_ROOT_PASSWORD: z
     .string({ error: 'MINIO_SECRET_KEY es obligatoria' })
     .min(1),
   MINIO_USE_SSL: z

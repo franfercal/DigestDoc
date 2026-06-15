@@ -76,7 +76,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
   // POST /api/auth/change-password
   app.post('/change-password', {
     preHandler: [authenticate],
-  }, async (request, reply) => {
+  }, async (request) => {                   //request, reply
     const dto = await changePasswordSchema.parseAsync(request.body)
     void dto
     throw Object.assign(
